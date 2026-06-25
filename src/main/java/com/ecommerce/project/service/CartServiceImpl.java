@@ -1,6 +1,5 @@
 package com.ecommerce.project.service;
 
-import jakarta.transaction.Transactional;
 import com.ecommerce.project.Repository.CartItemRepository;
 import com.ecommerce.project.Repository.ProductRepository;
 import com.ecommerce.project.Repository.UserRepository;
@@ -8,7 +7,9 @@ import com.ecommerce.project.dto.CartItemRequest;
 import com.ecommerce.project.model.CartItem;
 import com.ecommerce.project.model.Product;
 import com.ecommerce.project.model.User;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -25,7 +26,9 @@ public class CartServiceImpl implements CartService {
     private final UserRepository userRepository;
 
     @Override
-    public boolean addToCart(String userId, CartItemRequest request) {
+    public boolean addToCart(CartItemRequest request) {
+
+        User user = getLoggedInUser();
 
         Optional<Product> productOpt =
                 productRepository.findById(request.getProductId());
@@ -39,15 +42,6 @@ public class CartServiceImpl implements CartService {
         if (product.getQuantity() < request.getQuantity()) {
             return false;
         }
-
-        Optional<User> userOpt =
-                userRepository.findById(Long.valueOf(userId));
-
-        if (userOpt.isEmpty()) {
-            return false;
-        }
-
-        User user = userOpt.get();
 
         Optional<CartItem> existingCartItemOpt =
                 cartItemRepository.findByUserAndProduct(user, product);
@@ -63,7 +57,6 @@ public class CartServiceImpl implements CartService {
             existingCartItem.setPrice(
                     BigDecimal.valueOf(product.getPrice() * existingCartItem.getQuantity())
             );
-
 
             cartItemRepository.save(existingCartItem);
 
@@ -86,21 +79,46 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public boolean deleteItemFromCart(Long userId, Long productId) {
+    public boolean deleteItemFromCart(Long productId) {
 
-        Optional<CartItem> cartItem = cartItemRepository
-                .findByUserUserIdAndProductProductId(userId, productId);
+        User user = getLoggedInUser();
+
+        Optional<Product> productOpt =
+                productRepository.findById(productId);
+
+        if (productOpt.isEmpty()) {
+            return false;
+        }
+
+        Product product = productOpt.get();
+
+        Optional<CartItem> cartItem =
+                cartItemRepository.findByUserAndProduct(user, product);
 
         if (cartItem.isEmpty()) {
             return false;
         }
 
         cartItemRepository.delete(cartItem.get());
+
         return true;
     }
 
     @Override
-    public List<CartItem> getCartItems(Long userId) {
-        return List.of();
+    public List<CartItem> getCartItems() {
+
+        User user = getLoggedInUser();
+
+        return cartItemRepository.findByUser(user);
+    }
+
+    private User getLoggedInUser() {
+
+        String username = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
     }
 }

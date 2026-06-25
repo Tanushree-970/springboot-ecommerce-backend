@@ -7,12 +7,9 @@ import java.util.List;
 
 public interface CartService {
 
-    boolean addToCart(String userId, CartItemRequest request);
+    boolean addToCart(CartItemRequest request);
 
-    boolean deleteItemFromCart(Long userId, Long productId);
+    boolean deleteItemFromCart(Long productId);
 
-    List<CartItem> getCartItems(Long userId);
-
-
-
+    List<CartItem> getCartItems();
 }

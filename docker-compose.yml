@@ -1,38 +1,55 @@
 services:
   postgres:
-    container_name: postgres_container
+    container_name: ecom-postgres
     image: postgres:14
     environment:
-      POSTGRES_USER: Tanu
-      POSTGRES_PASSWORD: Tanu
-      PGDATA: /data/postgres
+      POSTGRES_DB: ecomdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: TanuLiz
     volumes:
-      - postgres:/data/postgres
+      - postgres_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     networks:
+      - ecom-network
+    restart: unless-stopped
+
+  app:
+    container_name: ecom-app
+    build: .
+    depends_on:
       - postgres
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ecomdb?options=-c%20TimeZone=Asia/Kolkata
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: TanuLiz
+      JWT_SECRET: VGhpcyBpcyBhIHZlcnkgbG9uZyBzZWNyZXQga2V5IGZvciBlY29tbWVyY2Ugam10IGF1dGg=
+      JWT_EXPIRATION_MS: 86400000
+    networks:
+      - ecom-network
     restart: unless-stopped
 
   pgadmin:
-    container_name: pgadmin_container
+    container_name: ecom-pgadmin
     image: dpage/pgadmin4
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-pgadmin4@pgadmin.org}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
+      PGADMIN_DEFAULT_EMAIL: pgadmin4@pgadmin.org
+      PGADMIN_DEFAULT_PASSWORD: admin
       PGADMIN_CONFIG_SERVER_MODE: 'False'
     volumes:
-      - pgadmin:/var/lib/pgadmin
+      - pgadmin_data:/var/lib/pgadmin
     ports:
       - "5050:80"
     networks:
-      - postgres
+      - ecom-network
     restart: unless-stopped
 
 networks:
-  postgres:
+  ecom-network:
     driver: bridge
 
 volumes:
-  postgres:
-  pgadmin:
+  postgres_data:
+  pgadmin_data:

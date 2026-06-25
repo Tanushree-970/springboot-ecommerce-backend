@@ -17,32 +17,28 @@ public class CartController {
 
     private final CartService cartService;
 
-
     @GetMapping
-    public ResponseEntity<List<CartItem>> getCartItems(
-            @RequestHeader("X-User-ID") Long userId) {
+    public ResponseEntity<List<CartItem>> getCartItems() {
 
-        List<CartItem> cartItems = cartService.getCartItems(userId);
+        List<CartItem> cartItems = cartService.getCartItems();
 
         return ResponseEntity.ok(cartItems);
     }
 
     @PostMapping
-    public ResponseEntity<Void> addToCart(
-            @RequestHeader("X-User-ID") String userId,
-            @RequestBody CartItemRequest request) {
+    public ResponseEntity<Void> addToCart(@RequestBody CartItemRequest request) {
 
-        cartService.addToCart(userId, request);
+        boolean added = cartService.addToCart(request);
 
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return added
+                ? ResponseEntity.status(HttpStatus.CREATED).build()
+                : ResponseEntity.badRequest().build();
     }
 
     @DeleteMapping("/items/{productId}")
-    public ResponseEntity<Void> removeFromCart(
-            @RequestHeader("X-User-ID") Long userId,
-            @PathVariable Long productId) {
+    public ResponseEntity<Void> removeFromCart(@PathVariable Long productId) {
 
-        boolean deleted = cartService.deleteItemFromCart(userId, productId);
+        boolean deleted = cartService.deleteItemFromCart(productId);
 
         return deleted
                 ? ResponseEntity.noContent().build()

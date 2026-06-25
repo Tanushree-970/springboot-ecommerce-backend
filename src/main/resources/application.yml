@@ -1,37 +1,26 @@
-#spring.jpa.show-sql=true
-#spring.jpa.hibernate.ddl-auto =create
-#management.endpoints.web.exposure.include=*
-
 spring:
   application:
     name: sb-ecom
+
+  app:
+    jwtSecret: ${JWT_SECRET}
+    jwtExpirationMs: ${JWT_EXPIRATION_MS:86400000}
+
   datasource:
-    url: jdbc:postgresql://localhost:5432/ecomdb
-    username: Tanu
-    password: Tanu
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ecomdb?options=-c%20TimeZone=Asia/Kolkata}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:TanuLiz}
+
   jpa:
     database: POSTGRESQL
     show-sql: true
     hibernate:
-          ddl-auto: update
+      ddl-auto: update
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-
-
-
-#  h2:
-#    console:
-#      enabled: true
-#
-#  datasource:
-#    url: jdbc:h2:mem:test
-#    driver-class-name: org.h2.Driver
-#    username: sa
-#    password:
-#
-#  jpa:
-#    show-sql: true
-#    hibernate:
-#      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
 
 management:
   endpoints:
@@ -47,9 +36,10 @@ management:
 
   info:
     env:
-      enabled : true
+      enabled: true
 
 server:
+  port: ${PORT:8080}
   shutdown: graceful
 
 info:
@@ -57,7 +47,3 @@ info:
     name: MyNewApp
     description: App built by us
     version: 1.0.0
-
-
-
-
